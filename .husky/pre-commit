@@ -1,0 +1,10 @@
+npx lint-staged
+npx tsc --noEmit
+npm run lint
+npm audit --omit=dev --audit-level=high
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "Error: gitleaks binary is not installed or not in PATH."
+  echo "Install it via: brew install gitleaks (macOS) or winget/scoop install Gitleaks.Gitleaks (Windows)"
+  exit 1
+fi
+gitleaks protect --staged --redact --verbose

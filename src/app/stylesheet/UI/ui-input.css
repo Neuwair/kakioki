@@ -1,0 +1,42 @@
+@layer components {
+  .input {
+    @apply rounded-b-ui w-full border border-white/10 bg-black/20 p-4 text-xs text-neutral-50;
+
+    &:focus,
+    &:focus-visible {
+      @apply ring-1 ring-yellow-400 outline-none;
+    }
+  }
+
+  input[type="range"].slider {
+    @apply py-1;
+  }
+
+  .slider {
+    @apply rounded-ui h-4 w-full flex-1 cursor-pointer appearance-none outline-none;
+
+    &:focus-visible {
+      @apply ring-2 ring-yellow-400;
+    }
+  }
+
+  .slider-scale {
+    @apply border-2 border-white/8 bg-yellow-400 shadow-[inset_0_2px_0_rgba(255,255,255,0.24)];
+  }
+
+  .slider::-webkit-slider-thumb {
+    @apply slider-thumb appearance-none;
+  }
+
+  .slider::-moz-range-thumb {
+    @apply slider-thumb;
+  }
+
+  .rem-device-hint {
+    @apply flex w-full cursor-pointer flex-row items-center gap-2 border-none p-4 text-center outline-none;
+
+    &:focus-visible {
+      @apply ring-2 ring-yellow-400;
+    }
+  }
+}

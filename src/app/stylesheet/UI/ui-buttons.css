@@ -1,0 +1,77 @@
+@layer base {
+  button,
+  input[type="button"],
+  input[type="submit"] {
+    @apply cursor-pointer border-2 border-white/10 text-neutral-200 transition-colors duration-250 ease-in-out;
+
+    &:hover,
+    &:focus-visible {
+      @apply border-white/40;
+    }
+  }
+}
+
+@layer components {
+  .btn {
+    @apply rounded-ui cursor-pointer border-2 border-white/10 p-4 text-neutral-50;
+    text-shadow:
+      0 0 0 transparent,
+      0 0 0 transparent,
+      0 0 0 transparent;
+    transition:
+      box-shadow 250ms ease-in-out,
+      background-color 250ms ease-in-out,
+      text-shadow 250ms ease-in-out;
+
+    &:hover,
+    &:focus-visible {
+      box-shadow: 0 0 16px
+        color-mix(in srgb, var(--btn-color, currentColor) 80%, transparent);
+      text-shadow:
+        0 0 calc(4px * var(--glow-strength)) currentColor,
+        0 0 calc(8px * var(--glow-strength)) currentColor,
+        0 0 calc(12px * var(--glow-strength)) currentColor;
+    }
+  }
+
+  .btn-eye-password {
+    @apply absolute inset-y-0 right-0 flex items-center rounded-t-none! rounded-bl-none! border-none px-2 text-neutral-50;
+    border-style: none;
+    border-radius: 0 0 var(--radius-2xl) 0;
+    transition: all 250ms ease-in-out;
+
+    &:hover {
+      @apply text-neutral-200;
+    }
+  }
+
+  .btn-special {
+    --btn-color: var(--color-yellow-500);
+    --btn-hover-color: var(--color-yellow-600);
+  }
+
+  .btn-special:hover {
+    @apply border-yellow-400;
+  }
+
+  .btn-accept {
+    --btn-color: var(--color-lime-500);
+    --btn-hover-color: var(--color-lime-800);
+  }
+
+  .btn-cancel {
+    --btn-color: var(--color-red-500);
+    --btn-hover-color: var(--color-red-800);
+  }
+
+  .btn-special,
+  .btn-accept,
+  .btn-cancel {
+    background-color: color-mix(in oklab, var(--btn-color) 20%, transparent);
+
+    &:hover {
+      --btn-color: var(--btn-hover-color);
+      background-color: var(--btn-color);
+    }
+  }
+}

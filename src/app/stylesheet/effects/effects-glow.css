@@ -1,0 +1,5 @@
+@layer base {
+  :root {
+    --glow-strength: 1;
+  }
+}

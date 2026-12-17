@@ -1,0 +1,13 @@
+@layer components {
+  .alert-success-globe,
+  .alert-error-globe {
+    @apply rounded-ui cursor-default border p-4 text-center backdrop-blur-lg;
+  }
+
+  .alert-success-globe {
+    @apply border-lime-400 bg-lime-600/20 text-lime-200;
+  }
+  .alert-error-globe {
+    @apply border-red-400 bg-red-600/20 p-4 text-center text-red-200;
+  }
+}

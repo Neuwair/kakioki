@@ -1,0 +1,25 @@
+@layer components {
+  .layout {
+    @apply scrollbar-hide flex h-screen max-h-screen w-full flex-col items-center justify-center gap-2 overflow-y-auto p-4 focus:outline-none;
+  }
+
+  .glass {
+    @apply rounded-ui cursor-default border border-white/10 p-4 backdrop-blur-lg;
+  }
+
+  .box-interface {
+    @apply w-full max-w-md;
+  }
+
+  .avatar {
+    @apply rounded-full border-none;
+
+    &:hover {
+      box-shadow: none;
+    }
+  }
+
+  .loading-item {
+    @apply rounded-ui my-2 flex min-h-20 animate-pulse items-center gap-4 border border-white/10 bg-white/4 p-4 text-neutral-50/60 backdrop-blur-sm;
+  }
+}

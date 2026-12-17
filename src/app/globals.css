@@ -1,0 +1,86 @@
+@import "tailwindcss";
+@import "./stylesheet/theme/theme-dark-mode.css";
+@import "./stylesheet/animation/animations-alert-globe.css";
+@import "./stylesheet/animation/animations-buttons.css";
+@import "./stylesheet/animation/animations-interface.css";
+@import "./stylesheet/UI/ui-buttons.css";
+@import "./stylesheet/UI/ui-alert-globe.css";
+@import "./stylesheet/UI/ui-message-media.css";
+@import "./stylesheet/interface/interface.css";
+@import "./stylesheet/effects/effects-glow.css";
+@import "./stylesheet/UI/ui-input.css";
+@import "./stylesheet/UI/ui-elements.css";
+
+@theme {
+  --font-sans:
+    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --radius-ui: 20px;
+}
+
+@utility scrollbar-hide {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility slider-thumb {
+  width: 20px;
+  height: 20px;
+  border: 4px solid rgba(0, 0, 0, 0.16);
+  background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+  box-shadow:
+    0 8px 16px rgba(3, 7, 18, 0.24),
+    inset 0 2px 0 rgba(255, 255, 255, 0.8);
+
+  &:active {
+    border-radius: 9999px;
+  }
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 1rem);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    height: 100%;
+    overflow-x: hidden;
+  }
+}
+
+@layer components {
+  .global-font {
+    @apply relative cursor-default text-sm whitespace-pre-wrap text-neutral-50 sm:text-lg;
+  }
+
+  .font-title {
+    @apply text-4xl font-bold text-neutral-50;
+  }
+
+  .font-sub-title,
+  .font-message-time {
+    @apply text-lg italic;
+  }
+
+  .font-sub-title {
+    @apply text-stone-200;
+  }
+
+  .font-message-time {
+    @apply text-neutral-200;
+  }
+
+  .label-font {
+    @apply text-2xl text-neutral-200;
+  }
+
+  .svg-inline--fa {
+    @apply text-lg;
+  }
+}

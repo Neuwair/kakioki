@@ -1,5 +1,8 @@
-import { hostname, networkInterfaces } from "node:os";
 import type { NextConfig } from "next";
+import { hostname, networkInterfaces } from "node:os";
+import { assertFastCryptoAllowed } from "./src/lib/shared/e2e-crypto";
+
+assertFastCryptoAllowed();
 
 function resolveAllowedDevOrigins() {
   const configuredOrigins = process.env.ALLOWED_DEV_ORIGINS?.trim();
@@ -40,32 +43,14 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "**",
+        hostname: "**"
       },
       {
         protocol: "http",
-        hostname: "**",
-      },
-    ],
-  },
-  async headers() {
-    return [
-      {
-        source: "/:path*",
-        headers: [
-          { key: "Access-Control-Allow-Origin", value: "*" },
-          {
-            key: "Access-Control-Allow-Methods",
-            value: "GET, POST, PUT, DELETE, OPTIONS",
-          },
-          {
-            key: "Access-Control-Allow-Headers",
-            value: "Content-Type, Authorization",
-          },
-        ],
-      },
-    ];
-  },
+        hostname: "**"
+      }
+    ]
+  }
 };
 
 export default nextConfig;

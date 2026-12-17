@@ -1,5 +1,12 @@
 # Folders
 .github/
+!.github/
+.github/*
+!.github/ISSUE_TEMPLATE/
+.github/ISSUE_TEMPLATE/*
+!.github/ISSUE_TEMPLATE/*.md
+!.github/ISSUE_TEMPLATE/*.yml
+!.github/ISSUE_TEMPLATE/*.yaml
 .workflows/
 .next/
 .vercel/
@@ -40,6 +47,8 @@ documents/
 .rollup.cache/
 test-results/
 playwright-report/
+.kilo
+.ace
 
 # Dependencies
 /.pnp
@@ -85,6 +94,7 @@ local.properties
 .buildpath
 pnpm-lock.yaml
 .Nuclear_Launch_Codes
+AGENTS.md
 
 # Config
 .DS_Store
@@ -120,6 +130,10 @@ Temporary Items
 .vscode-test/
 .history/
 .next-env.d.ts
+/test-results/
+/playwright-report/
+/blob-report/
+/reports
 
 # Filetypes
 *.svg
@@ -212,8 +226,12 @@ yarn-error.log*
 .pnpm-debug.log*
 lerna-debug.log*
 
+
 # Packages
 jspm_packages/
 .npm
 node_modules
 node_modules
+
+# stryker temp files
+.stryker-tmp

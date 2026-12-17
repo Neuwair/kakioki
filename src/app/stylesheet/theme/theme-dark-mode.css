@@ -1,0 +1,13 @@
+@layer components {
+  .dark-mode-background {
+    opacity: 0;
+    transition:
+      opacity 220ms ease-in-out,
+      background 220ms ease-in-out;
+  }
+
+  [dark-mode="dark"] .dark-mode-background {
+    opacity: 1;
+    background: rgba(2, 2, 2, 0.4);
+  }
+}

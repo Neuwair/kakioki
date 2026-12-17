@@ -1,0 +1,5 @@
+@layer components {
+  .loading-spinner {
+    @apply size-8 rounded-full border-2 border-white/20 border-t-transparent;
+  }
+}
