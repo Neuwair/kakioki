@@ -33,10 +33,10 @@ export const ChatWelcome: React.FC = () => (
       <div className="max-w-4xl wrap-break-word">
         The main focus of this project is to display my skills in application
         security, backend development, encryption and applied cryptography using
-        Libsodium., not to develop a commercial application. To properly test
-        the messaging system, you will need to create a second account in a
-        separate window or have another create their own so you can add each
-        other and exchange messages.
+        Libsodium, not to develop a commercial application. To properly test the
+        messaging system, you will need to create a second account in a separate
+        window or have another create their own so you can add each other and
+        exchange messages.
       </div>
 
       <div className="font-sub-title max-w-4xl wrap-break-word">
