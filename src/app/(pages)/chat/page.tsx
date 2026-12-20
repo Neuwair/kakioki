@@ -6,10 +6,8 @@ import {
 } from "@/modules/auth/components/auth-page-gate";
 import dynamic from "next/dynamic";
 import { Suspense } from "react";
-const ChatLayout = dynamic(
-  () =>
-    import("@/modules/chat/layout/chat-layout").then((mod) => mod.ChatLayout),
-  { ssr: false }
+const ChatLayout = dynamic(() =>
+  import("@/modules/chat/layout/chat-layout").then((mod) => mod.ChatLayout)
 );
 
 export default function ChatPage() {

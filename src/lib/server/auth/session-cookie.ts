@@ -7,7 +7,7 @@ export function setAuthCookie(response: NextResponse, token: string): void {
   response.cookies.set(AUTH_COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    sameSite: "strict",
     path: "/",
     maxAge: KAKIOKI_CONFIG.auth.cookieMaxAgeSeconds
   });
@@ -17,7 +17,7 @@ export function clearAuthCookie(response: NextResponse): void {
   response.cookies.set(AUTH_COOKIE_NAME, "", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    sameSite: "strict",
     path: "/",
     maxAge: 0
   });

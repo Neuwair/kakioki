@@ -3,6 +3,7 @@
 import { KAKIOKI_CONFIG } from "@/config/kakioki-config";
 import {
   getRealtimeClient,
+  isRealtimeClientClosing,
   isRealtimeCloseError
 } from "@/lib/client/logic/realtime-ably";
 import { useCallback, useEffect, useRef } from "react";
@@ -22,6 +23,9 @@ export function useLastSeenSync(
     let lastPersistedAt = 0;
 
     const persistLastSeen = () => {
+      if (hasLoggedOutRef.current || isRealtimeClientClosing()) {
+        return;
+      }
       if (!isActive) {
         return;
       }

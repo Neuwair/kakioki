@@ -1,9 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAuth } from "@/lib/server/auth/server-auth";
 import { ensureJwtSecretForProduction } from "@/lib/server/security/token/token-logic";
+import { checkOrigin } from "@/lib/server/security/origin-check";
+import { hasTooLongNormalizedEmail } from "@/lib/shared/normalize-email";
 import type { AuthenticatedUser } from "@/types/types-user";
 
-export async function parseJsonObjectBody(
+async function parseJsonObjectBody(
   request: Request
 ): Promise<Record<string, unknown> | null> {
   try {
@@ -17,7 +19,7 @@ export async function parseJsonObjectBody(
   }
 }
 
-export function invalidRequestBodyResponse(): NextResponse {
+function invalidRequestBodyResponse(): NextResponse {
   return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
 }
 
@@ -48,4 +50,39 @@ export function getJwtConfigErrorResponse(action: string): NextResponse | null {
       { status: 500 }
     );
   }
+}
+
+type AuthBodyResult =
+  | { kind: "body"; body: Record<string, unknown> }
+  | { kind: "response"; response: NextResponse };
+
+export async function parseAuthRequestBody(
+  request: Request
+): Promise<AuthBodyResult> {
+  const originError = checkOrigin(request);
+  if (originError) {
+    return { kind: "response", response: originError };
+  }
+  const body = await parseJsonObjectBody(request);
+  if (!body) {
+    return { kind: "response", response: invalidRequestBodyResponse() };
+  }
+  return { kind: "body", body };
+}
+
+export function validateEmailLength(
+  normalizedEmail: string
+): NextResponse | null {
+  if (hasTooLongNormalizedEmail(normalizedEmail)) {
+    return NextResponse.json({ error: "Email is too long" }, { status: 400 });
+  }
+  return null;
+}
+
+export function handleAuthError(action: string, error: unknown): NextResponse {
+  console.error(`${action} error:`, error);
+  return NextResponse.json(
+    { error: `An error occurred during ${action.toLowerCase()}` },
+    { status: 500 }
+  );
 }

@@ -43,6 +43,9 @@ export const DarkModeInitializer: React.FC = () => {
   useEffect(() => {
     const storedDarkMode = getStoredDarkMode();
     applyDarkMode(storedDarkMode, pathname ?? "/");
+    document
+      .querySelectorAll("script:not([nonce])")
+      .forEach((s) => s.setAttribute("nonce", ""));
   }, [pathname]);
 
   return null;

@@ -11,6 +11,7 @@ import {
 import { DbUser } from "@/types/types-user";
 import type { AuthResult } from "@/types/types-auth";
 import { NextRequest } from "next/server";
+import { checkOrigin } from "@/lib/server/security/origin-check";
 
 ensureJwtSecretForProduction();
 ensureFakeSaltSecretForProduction();
@@ -19,6 +20,11 @@ export async function authenticateRequest(
   request: NextRequest,
   userRepository?: UserRepository
 ): Promise<AuthResult> {
+  const originError = checkOrigin(request);
+  if (originError) {
+    return { success: false, error: "Invalid Origin" };
+  }
+
   const token =
     getBearerToken(request) ?? request.cookies.get(AUTH_COOKIE_NAME)?.value;
   if (!token)

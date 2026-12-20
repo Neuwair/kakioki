@@ -1,4 +1,4 @@
-import type { EncodingCandidate } from "@/types/types-media";
+﻿import type { EncodingCandidate } from "@/types/types-media";
 import type { SocialLink } from "@/types/types-chat";
 
 export const KAKIOKI_CONFIG = {
@@ -313,6 +313,29 @@ export const KAKIOKI_CONFIG = {
       "fe80::/10",
       "ff00::/8"
     ]
+  },
+
+  csp: {
+    reportOnly: false,
+    ably: {
+      ioWildcard: "*.ably.io",
+      netWildcard: "*.ably.net",
+      realtimeWildcard: "*.ably-realtime.com"
+    },
+    inlineSafeMimeTypes: [
+      "image/jpeg",
+      "image/jpg",
+      "image/png",
+      "image/webp",
+      "image/gif",
+      "video/mp4",
+      "video/webm",
+      "video/quicktime",
+      "audio/mpeg",
+      "audio/mp3",
+      "audio/wav",
+      "audio/ogg"
+    ] as const
   },
 
   videoCompression: {

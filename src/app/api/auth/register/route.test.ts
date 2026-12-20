@@ -292,4 +292,20 @@ describe("POST /api/auth/register", () => {
     });
     expect(setAuthCookie).toHaveBeenCalledWith(expect.anything(), VALUES.token);
   });
+
+  it("returns 403 for mismatched Origin without touching repository", async () => {
+    const response = await POST(
+      new Request("http://localhost/api/auth/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Origin: "http://evil.com",
+          Host: "localhost:3000"
+        },
+        body: JSON.stringify(validPayload())
+      })
+    );
+    expect(response.status).toBe(403);
+    expect(mockUserRepository.create).not.toHaveBeenCalled();
+  });
 });

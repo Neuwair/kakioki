@@ -5,6 +5,7 @@ import "./test-env.ts";
 export default defineConfig({
   test: {
     environment: "node",
+    env: { NEXT_PUBLIC_E2E_FAST_CRYPTO: "1" },
     include: ["src/**/*.test.ts"],
     coverage: {
       provider: "v8",

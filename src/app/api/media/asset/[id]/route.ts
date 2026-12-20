@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { MediaRepository } from "@/lib/server/repositories/repo-media";
 import { requireAuth } from "@/lib/server/auth/server-auth";
+import { buildContentDisposition } from "@/lib/server/media/content-disposition";
 
 export async function GET(
   request: NextRequest,
@@ -34,14 +35,25 @@ export async function GET(
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
+  const headers = new Headers();
+  headers.set("Content-Type", full.content_type);
+  headers.set("Content-Length", full.byte_size.toString());
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("Content-Security-Policy", "sandbox");
+  const fileName = asset.file_name ?? "download";
+  headers.set(
+    "Content-Disposition",
+    buildContentDisposition(full.content_type, fileName)
+  );
+  headers.set(
+    "Cache-Control",
+    asset.is_public
+      ? "public, max-age=31536000, immutable"
+      : "private, no-store"
+  );
+
   return new NextResponse(new Uint8Array(full.data), {
     status: 200,
-    headers: {
-      "Content-Type": full.content_type,
-      "Content-Length": full.byte_size.toString(),
-      "Cache-Control": asset.is_public
-        ? "public, max-age=31536000, immutable"
-        : "private, no-store"
-    }
+    headers
   });
 }

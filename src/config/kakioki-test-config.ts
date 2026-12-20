@@ -63,3 +63,63 @@ export function bodyContainsSensitiveField(
   const serialized = JSON.stringify(body);
   return secrets.some((secret) => serialized.includes(secret));
 }
+
+export async function setupCspTestEnvironment(
+  browser: import("@playwright/test").Browser,
+  playwright: import("@playwright/test").PlaywrightWorkerArgs["playwright"],
+  baseURL: string,
+  testInfo?: import("@playwright/test").TestInfo
+) {
+  const { KAKIOKI_CONFIG } = await import("@/config/kakioki-config");
+  const assertionTimeout = KAKIOKI_CONFIG.testing.timeouts.assertion.extended;
+
+  const api = await playwright.request.newContext({ baseURL });
+  const context = await browser.newContext({ baseURL });
+  context.setDefaultTimeout(assertionTimeout);
+  context.setDefaultNavigationTimeout(assertionTimeout);
+  const page = await context.newPage();
+
+  const cspViolations: string[] = [];
+
+  await context.exposeFunction("__reportCspViolation", (message: string) => {
+    cspViolations.push(message);
+  });
+
+  await context.addInitScript(() => {
+    document.addEventListener("securitypolicyviolation", (event) => {
+      if (window !== window.top) {
+        return;
+      }
+      const blockedURI = event.blockedURI
+        ? event.blockedURI.replace(/[?#].*$/, "")
+        : "";
+      window.__reportCspViolation(
+        `${event.disposition} ${event.violatedDirective} blocked ${blockedURI} (${event.documentURI})`
+      );
+    });
+  });
+
+  return {
+    api,
+    context,
+    page,
+    cspViolations,
+    dispose: async () => {
+      if (testInfo && cspViolations.length > 0) {
+        await testInfo.attach("csp-violations", {
+          body: JSON.stringify(cspViolations, null, 2),
+          contentType: "application/json"
+        });
+      }
+      console.log("CSP Violations:", JSON.stringify(cspViolations, null, 2));
+      await context.close();
+      await api.dispose();
+    }
+  };
+}
+
+declare global {
+  interface Window {
+    __reportCspViolation: (message: string) => void;
+  }
+}

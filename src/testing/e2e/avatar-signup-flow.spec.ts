@@ -13,7 +13,7 @@ test("sign up prompts for avatar, skip logs out, then sign in reaches chat", asy
 }) => {
   test.setTimeout(KAKIOKI_CONFIG.testing.timeouts.test.extended);
   const email = createTestEmail(`avatar-${randomUUID()}`);
-  const username = `avatar${randomUUID().replaceAll("-", "").slice(0, 6)}`;
+  const username = `avatar${randomUUID().replaceAll("-", "").slice(0, 4)}`;
   const password = createTestPassword("Avatar");
 
   await page.goto("/");

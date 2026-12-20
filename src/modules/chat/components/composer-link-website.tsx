@@ -1,13 +1,14 @@
-import { SafeImage } from "@/modules/chat/interface/message-bubble-media";
+import Image from "next/image";
 import { openUrlInNewTab } from "@/modules/chat/utils/link/text-links";
 import type { InputLinkPreviewCardProps } from "@/types/types-media";
 import { faGlobe, faPlay, faTimes } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import React from "react";
+import React, { useState } from "react";
 
 export const WebsiteInputLinkPreviewCard: React.FC<
   InputLinkPreviewCardProps
 > = ({ preview, onDismissPreview }) => {
+  const [imageError, setImageError] = useState(false);
   const handleClick = () => {
     openUrlInNewTab(preview.url);
   };
@@ -24,14 +25,18 @@ export const WebsiteInputLinkPreviewCard: React.FC<
         title="Open preview"
       >
         <div className="rounded-ui relative flex h-20 w-60">
-          {preview.image ? (
-            <SafeImage
+          {preview.image && !imageError ? (
+            <Image
               src={preview.image}
               alt={previewTitle}
               fill
               sizes="60px"
               className="rounded-ui object-cover"
-              fallbackIcon={false}
+              referrerPolicy="no-referrer"
+              loading="lazy"
+              decoding="async"
+              unoptimized
+              onError={() => setImageError(true)}
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center bg-white/5 text-neutral-50/50">

@@ -396,6 +396,9 @@ describe("link-preview route YouTube", () => {
       const json = await res.json();
       expect(json.type).toBe("youtube");
       expect(json.youtubeId).toBe(expectedId);
+      expect(json.image).toBe(
+        "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg"
+      );
       expect(json.title).toBe("Rick Astley - Never Gonna Give You Up");
       expect(json.description).toBe("RickAstleyVEVO");
     });

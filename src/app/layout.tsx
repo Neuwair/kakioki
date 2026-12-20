@@ -3,9 +3,8 @@ import { AuthProvider } from "@/lib";
 import { isE2EFastCrypto } from "@/lib/shared/e2e-crypto";
 import { E2EEReauthGate } from "@/modules/auth/interface/alert-rem-device-unlock";
 import { GrainGradient } from "@paper-design/shaders-react";
-import "lite-youtube-embed/src/lite-yt-embed.css";
-import type { Metadata } from "next";
 import "./globals.css";
+import type { Metadata } from "next";
 import { ThemeBackgroundBlur } from "./stylesheet/theme/theme-background-blur";
 
 export const metadata: Metadata = {
@@ -14,7 +13,9 @@ export const metadata: Metadata = {
     "A lightweight end-to-end encrypted messaging app built by Neuwair to showcase technical skills in backend development"
 };
 
-export default function RootLayout({
+export const dynamic = "force-dynamic";
+
+export default async function RootLayout({
   children
 }: {
   children: React.ReactNode;

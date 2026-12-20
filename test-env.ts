@@ -5,7 +5,9 @@ const isCI = process.env.CI === "true";
 if (existsSync(".env.test")) {
   process.loadEnvFile(".env.test");
 } else if (!isCI) {
-  throw new Error("Missing.");
+  throw new Error(
+    ".env.test was not found in the project root. It must define DATABASE_URL and TEST_DB_ENDPOINT for the test database branch."
+  );
 }
 
 const { DATABASE_URL, TEST_DB_ENDPOINT } = process.env;

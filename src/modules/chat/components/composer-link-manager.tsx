@@ -1,32 +1,6 @@
-import { SpotifyInputLinkPreviewCard } from "@/modules/chat/components/composer-link-spotify";
 import { WebsiteInputLinkPreviewCard } from "@/modules/chat/components/composer-link-website";
-import { isSpotifyPreview } from "@/modules/chat/utils/link/link-preview-utils";
-import type {
-  InputLinkPreviewAreaProps,
-  InputLinkPreviewCardProps
-} from "@/types/types-media";
+import type { InputLinkPreviewAreaProps } from "@/types/types-media";
 import React from "react";
-
-const InputLinkPreviewCard: React.FC<InputLinkPreviewCardProps> = ({
-  preview,
-  onDismissPreview
-}) => {
-  if (isSpotifyPreview(preview)) {
-    return (
-      <SpotifyInputLinkPreviewCard
-        preview={preview}
-        onDismissPreview={onDismissPreview}
-      />
-    );
-  }
-
-  return (
-    <WebsiteInputLinkPreviewCard
-      preview={preview}
-      onDismissPreview={onDismissPreview}
-    />
-  );
-};
 
 export const InputLinkPreviewArea: React.FC<InputLinkPreviewAreaProps> = ({
   linkPreviews,
@@ -65,7 +39,8 @@ export const InputLinkPreviewArea: React.FC<InputLinkPreviewAreaProps> = ({
         )}
 
         {activePreview ? (
-          <InputLinkPreviewCard
+          <WebsiteInputLinkPreviewCard
+            key={activePreview.url}
             preview={activePreview}
             onDismissPreview={onDismissPreview}
           />

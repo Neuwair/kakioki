@@ -34,7 +34,7 @@ test("settings page: edit bio, switch status, change email", async ({
   page,
   request
 }) => {
-  const suffix = randomUUID().replaceAll("-", "").slice(0, 8);
+  const suffix = randomUUID().replaceAll("-", "").slice(0, 10);
   await openSettings(page, request);
 
   const bio = `Bio ${suffix}`;

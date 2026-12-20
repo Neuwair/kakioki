@@ -4,7 +4,7 @@ import { KAKIOKI_CONFIG } from "@/config/kakioki-config";
 import type { LinkPreview } from "@/types/types-media";
 import { find } from "linkifyjs";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { isHttpUrl, openUrlInNewTab } from "./text-links";
+import { isHttpUrl } from "./text-links";
 
 const YOUTUBE_ID_REGEX = KAKIOKI_CONFIG.linkify.youtubeIdPattern;
 
@@ -61,47 +61,6 @@ export function isValidLinkPreview(preview: unknown): preview is LinkPreview {
 
 const isRetryableStatus = (status: number): boolean =>
   status === 408 || status === 424 || status === 429 || status >= 500;
-
-export const useYouTubePreviewLogic = (preview: LinkPreview) => {
-  const [showEmbed, setShowEmbed] = useState(false);
-  const liteElementRef = useRef<HTMLElement | null>(null);
-
-  const handlePlayClick = useCallback(() => {
-    setShowEmbed(true);
-  }, []);
-
-  const handleOpenInNewTab = useCallback(() => {
-    openUrlInNewTab(preview.url);
-  }, [preview.url]);
-
-  useEffect(() => {
-    if (!showEmbed) {
-      return;
-    }
-    if (!preview.youtubeId) {
-      return;
-    }
-    const element = liteElementRef.current;
-    if (!element) {
-      return;
-    }
-    const rafId = window.requestAnimationFrame(() => {
-      try {
-        (element as HTMLElement & { activate?: () => unknown }).activate?.();
-      } catch {}
-    });
-    return () => {
-      window.cancelAnimationFrame(rafId);
-    };
-  }, [showEmbed, preview.youtubeId]);
-
-  return {
-    showEmbed,
-    handlePlayClick,
-    handleOpenInNewTab,
-    liteElementRef
-  } as const;
-};
 
 export interface UseInputLinkPreviewsReturn {
   linkPreviews: LinkPreview[];

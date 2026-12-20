@@ -2,12 +2,11 @@ import { NextResponse } from "next/server";
 import { UserRepository } from "@/lib";
 import {
   getJwtConfigErrorResponse,
-  invalidRequestBodyResponse,
-  parseJsonObjectBody
+  parseAuthRequestBody,
+  validateEmailLength,
+  handleAuthError
 } from "@/lib/server/auth/helpers/auth-route-helpers";
-import { toAuthUserResponse } from "@/lib/server/auth/helpers/auth-user-response";
-import { setAuthCookie } from "@/lib/server/auth/session-cookie";
-import { createAuthSession } from "@/lib/server/auth/session-issuance";
+import { createAuthSessionResponse } from "@/lib/server/auth/helpers/auth-session-response";
 import { generateUserId } from "@/lib/server/database/db-initialize";
 import { scheduleAccountDeletion } from "@/lib/server/security/logic/timer-delete-account";
 import { hashPassword } from "@/lib/server/security/config/config-argon";
@@ -18,10 +17,7 @@ import {
   isSalt,
   isWellFormedV2Key
 } from "@/lib/shared/encrypted-key-parts";
-import {
-  hasTooLongNormalizedEmail,
-  normalizeEmail
-} from "@/lib/shared/normalize-email";
+import { normalizeEmail } from "@/lib/shared/normalize-email";
 import type { DbUser } from "@/types/types-user";
 
 const DUPLICATE_EMAIL_ERROR = "You are not allowed to use this email address.";
@@ -82,10 +78,11 @@ function getUniqueViolationField(error: unknown): "email" | "user_id" | null {
 
 export async function POST(request: Request) {
   try {
-    const body = await parseJsonObjectBody(request);
-    if (!body) {
-      return invalidRequestBodyResponse();
+    const bodyResult = await parseAuthRequestBody(request);
+    if (bodyResult.kind === "response") {
+      return bodyResult.response;
     }
+    const { body } = bodyResult;
     const { username, salt, authKey, publicKey, secretKeyEncrypted } = body;
     const normalizedEmail = normalizeEmail(body.email);
     const trimmedUsername = typeof username === "string" ? username.trim() : "";
@@ -126,8 +123,9 @@ export async function POST(request: Request) {
       );
     }
 
-    if (hasTooLongNormalizedEmail(normalizedEmail)) {
-      return NextResponse.json({ error: "Email is too long" }, { status: 400 });
+    const emailTooLong = validateEmailLength(normalizedEmail);
+    if (emailTooLong) {
+      return emailTooLong;
     }
 
     if (trimmedUsername.length > KAKIOKI_CONFIG.account.maxUsernameLength) {
@@ -198,46 +196,25 @@ export async function POST(request: Request) {
       );
     }
 
-    let token: string;
-    try {
-      await scheduleAccountDeletion(newUser);
-      token = await createAuthSession({
-        id: newUser.id,
-        userId: newUser.user_id
-      });
-    } catch (sessionError) {
-      console.error("Registration session creation error:", sessionError);
-      try {
-        await userRepository.deleteById(newUser.id);
-      } catch (cleanupError) {
-        console.error(
-          "Failed to rollback user after registration error:",
-          cleanupError
-        );
-      }
-      return NextResponse.json(
-        {
-          error: "Registration temporarily unavailable. Please try again later."
-        },
-        { status: 500 }
-      );
-    }
-
-    const response = NextResponse.json(
-      {
-        success: true,
-        message: "User registered successfully",
-        user: toAuthUserResponse(newUser)
+    return createAuthSessionResponse(newUser, {
+      beforeCreate: () => scheduleAccountDeletion(newUser),
+      onFailure: async () => {
+        try {
+          await userRepository.deleteById(newUser.id);
+        } catch (cleanupError) {
+          console.error(
+            "Failed to rollback user after registration error:",
+            cleanupError
+          );
+        }
       },
-      { status: 201 }
-    );
-    setAuthCookie(response, token);
-    return response;
+      failureLabel: "Registration session creation error",
+      failureMessage:
+        "Registration temporarily unavailable. Please try again later.",
+      extraBody: { message: "User registered successfully" },
+      status: 201
+    });
   } catch (error) {
-    console.error("Registration error:", error);
-    return NextResponse.json(
-      { error: "An error occurred during registration" },
-      { status: 500 }
-    );
+    return handleAuthError("Registration", error);
   }
 }

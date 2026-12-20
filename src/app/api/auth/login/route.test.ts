@@ -211,4 +211,20 @@ describe("POST /api/auth/login", () => {
       VALUES.passwordHash
     );
   });
+
+  it("returns 403 for mismatched Origin without touching repository", async () => {
+    const response = await POST(
+      new Request("http://localhost/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Origin: "http://evil.com",
+          Host: "localhost:3000"
+        },
+        body: JSON.stringify({ email: VALUES.email, password: VALUES.password })
+      })
+    );
+    expect(response.status).toBe(403);
+    expect(mockUserRepository.findByEmail).not.toHaveBeenCalled();
+  });
 });

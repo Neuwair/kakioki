@@ -36,10 +36,11 @@ export type TestAccount = {
 
 export async function createTestAccount(api: APIRequestContext, prefix = "u") {
   await getSodiumClient();
-  const suffix = randomUUID().replaceAll("-", "").slice(0, 8);
+  const emailSuffix = randomUUID().replaceAll("-", "").slice(0, 10);
+  const usernameSuffix = randomUUID().replaceAll("-", "").slice(0, 4);
   const credentials = {
-    email: createTestEmail(`${prefix}-${suffix}`),
-    username: `${prefix}${suffix}`,
+    email: createTestEmail(`${prefix}-${emailSuffix}`),
+    username: `${prefix}${usernameSuffix}`,
     password: createTestPassword("Test")
   };
 
@@ -58,6 +59,12 @@ export async function createTestAccount(api: APIRequestContext, prefix = "u") {
       secretKeyEncrypted
     }
   });
+  if (response.status() !== 201) {
+    const errorBody = await response.text();
+    console.error(
+      `Registration failed: status=${response.status()}, body=${errorBody}`
+    );
+  }
   expect(response.status()).toBe(201);
   const body = await response.json();
   const account: TestAccount = {

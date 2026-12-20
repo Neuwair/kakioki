@@ -2,22 +2,18 @@ import { NextResponse } from "next/server";
 import { UserRepository } from "@/lib";
 import {
   getJwtConfigErrorResponse,
-  invalidRequestBodyResponse,
-  parseJsonObjectBody
+  parseAuthRequestBody,
+  validateEmailLength,
+  handleAuthError
 } from "@/lib/server/auth/helpers/auth-route-helpers";
-import { toAuthUserResponse } from "@/lib/server/auth/helpers/auth-user-response";
-import { setAuthCookie } from "@/lib/server/auth/session-cookie";
-import { createAuthSession } from "@/lib/server/auth/session-issuance";
+import { createAuthSessionResponse } from "@/lib/server/auth/helpers/auth-session-response";
 import { KAKIOKI_CONFIG } from "@/config/kakioki-config";
 import {
   getDummyPasswordHash,
   verifyPassword
 } from "@/lib/server/security/config/config-argon";
 import { isAuthKey32 } from "@/lib/shared/encrypted-key-parts";
-import {
-  hasTooLongNormalizedEmail,
-  normalizeEmail
-} from "@/lib/shared/normalize-email";
+import { normalizeEmail } from "@/lib/shared/normalize-email";
 import type { DbUser } from "@/types/types-user";
 
 type LoginCredential = { authKey: string } | { password: string };
@@ -52,10 +48,11 @@ async function verifyCredential(
 
 export async function POST(request: Request) {
   try {
-    const body = await parseJsonObjectBody(request);
-    if (!body) {
-      return invalidRequestBodyResponse();
+    const bodyResult = await parseAuthRequestBody(request);
+    if (bodyResult.kind === "response") {
+      return bodyResult.response;
     }
+    const { body } = bodyResult;
     const { authKey, password } = body;
     const normalizedEmail = normalizeEmail(body.email);
     const hasAuthKey = authKey !== undefined;
@@ -80,8 +77,9 @@ export async function POST(request: Request) {
       );
     }
 
-    if (hasTooLongNormalizedEmail(normalizedEmail)) {
-      return NextResponse.json({ error: "Email is too long" }, { status: 400 });
+    const emailTooLong = validateEmailLength(normalizedEmail);
+    if (emailTooLong) {
+      return emailTooLong;
     }
 
     const configError = getJwtConfigErrorResponse("Login");
@@ -99,31 +97,12 @@ export async function POST(request: Request) {
       return invalidCredentialsResponse();
     }
 
-    let token: string;
-    try {
-      token = await createAuthSession({ id: user.id, userId: user.user_id });
-    } catch (tokenError) {
-      console.error("Login token generation error:", tokenError);
-      return NextResponse.json(
-        {
-          error:
-            "Authentication temporarily unavailable. Please try again later."
-        },
-        { status: 500 }
-      );
-    }
-
-    const response = NextResponse.json({
-      success: true,
-      user: toAuthUserResponse(user)
+    return createAuthSessionResponse(user, {
+      failureLabel: "Login token generation error",
+      failureMessage:
+        "Authentication temporarily unavailable. Please try again later."
     });
-    setAuthCookie(response, token);
-    return response;
   } catch (error) {
-    console.error("Login error:", error);
-    return NextResponse.json(
-      { error: "An error occurred during login" },
-      { status: 500 }
-    );
+    return handleAuthError("Login", error);
   }
 }

@@ -31,11 +31,6 @@ export const MessageList: React.FC<MessageListProps> = ({
       role={selectedFriend ? "log" : undefined}
       aria-live={selectedFriend ? "polite" : undefined}
       aria-relevant={selectedFriend ? "additions text" : undefined}
-      // aria-label={
-      //   selectedFriend
-      //     ? `Messages with ${selectedFriend.user.username}`
-      //     : "Chat area"
-      // }
       className={`chat-messages scrollbar-hide relative min-h-0 flex-1 space-y-4 overflow-y-auto bg-transparent ${
         !selectedFriend ? "flex items-center justify-center" : ""
       }`}

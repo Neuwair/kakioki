@@ -24,6 +24,14 @@ let creatingClientPromise: Promise<RealtimeClient> | null = null;
 let isRealtimeClosing = false;
 let clientTabSession: string | null = null;
 
+function resetRealtimeSingletonsFor(client: RealtimeClient): () => void {
+  return () => {
+    if (realtimeClient === client) {
+      resetRealtimeSingletons();
+    }
+  };
+}
+
 function resetRealtimeSingletons() {
   realtimeClient = null;
   creatingClientPromise = null;
@@ -32,10 +40,6 @@ function resetRealtimeSingletons() {
 }
 
 async function createRealtimeClient(): Promise<RealtimeClient> {
-  if (isRealtimeClosing) {
-    throw new Error("Realtime client is closing");
-  }
-
   const currentTabSession =
     typeof window !== "undefined" ? getTabSessionId() : "";
 
@@ -46,7 +50,14 @@ async function createRealtimeClient(): Promise<RealtimeClient> {
       state === "failed" ||
       clientTabSession !== currentTabSession
     ) {
+      const staleClient = realtimeClient;
       resetRealtimeSingletons();
+      if (
+        staleClient.connection.state !== "closed" &&
+        staleClient.connection.state !== "failed"
+      ) {
+        staleClient.close();
+      }
     } else {
       return realtimeClient;
     }
@@ -88,10 +99,11 @@ async function createRealtimeClient(): Promise<RealtimeClient> {
         },
         closeOnUnload: false
       });
-      client.connection.once("closed", resetRealtimeSingletons);
-      client.connection.once("failed", resetRealtimeSingletons);
+      client.connection.once("closed", resetRealtimeSingletonsFor(client));
+      client.connection.once("failed", resetRealtimeSingletonsFor(client));
       clientTabSession = currentTabSession;
       realtimeClient = client;
+      isRealtimeClosing = false;
       return client;
     })();
   }
@@ -104,16 +116,28 @@ export async function getRealtimeClient(): Promise<RealtimeClient> {
 }
 
 export function closeRealtimeClient(): void {
-  if (isRealtimeClosing) return;
+  if (isRealtimeClosing) {
+    return;
+  }
+  const client = realtimeClient;
+  if (!client) {
+    resetRealtimeSingletons();
+    return;
+  }
+  if (
+    client.connection.state === "closed" ||
+    client.connection.state === "failed"
+  ) {
+    resetRealtimeSingletons();
+    return;
+  }
   isRealtimeClosing = true;
   creatingClientPromise = null;
-  if (realtimeClient) {
-    try {
-      realtimeClient.close();
-    } catch {
-      resetRealtimeSingletons();
-    }
-  } else {
+  realtimeClient = null;
+  clientTabSession = null;
+  try {
+    client.close();
+  } catch {
     resetRealtimeSingletons();
   }
 }
@@ -123,11 +147,18 @@ export function isRealtimeClientClosing(): boolean {
 }
 
 export async function reauthorizeRealtimeClient(): Promise<void> {
-  if (!realtimeClient) return;
-  const state = realtimeClient.connection.state;
+  const client = realtimeClient;
+  if (!client) return;
+  const state = client.connection.state;
   if (state === "closed" || state === "failed") return;
-  await realtimeClient.auth.authorize();
-  if (realtimeClient.connection.state !== "connected") {
+  await client.auth.authorize();
+  if (
+    client.connection.state === "closed" ||
+    client.connection.state === "failed"
+  ) {
+    return;
+  }
+  if (client.connection.state !== "connected") {
     await new Promise<void>((resolve) => {
       const TIMEOUT_MS = KAKIOKI_CONFIG.transport.realtimeReauthTimeoutMs;
       let settled = false;
@@ -136,7 +167,7 @@ export async function reauthorizeRealtimeClient(): Promise<void> {
         settled = true;
         resolve();
       };
-      realtimeClient!.connection.once("connected", finish);
+      client.connection.once("connected", finish);
       setTimeout(finish, TIMEOUT_MS);
     });
   }

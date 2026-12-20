@@ -38,11 +38,6 @@ export interface WebsiteLinkPreviewProps {
   className?: string;
 }
 
-export interface SpotifyPreviewProps {
-  preview: ChatLinkPreview;
-  className?: string;
-}
-
 export interface InputLinkPreviewAreaProps {
   linkPreviews: ChatLinkPreview[];
   isLoading: boolean;
